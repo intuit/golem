@@ -1,0 +1,21 @@
+#:schema ../../../schemas/agent/profile.schema.json
+#
+# A profile with no tools: it writes from what the task gives it.
+#
+# Delegate calls to it must pass empty hands. It cannot post the reply it
+# drafts; the session agent does that with its own post_reply.
+
+[agent]
+id = "reply_writer"
+purpose = "Drafts a customer reply from the facts in the task. Holds no tools; give it everything it needs."
+
+[soul]
+prompt = ["prompts/reply_writer.md", "prompts/tone.md"]
+persona = "fixed"
+
+[hands]
+tools = []
+
+[budget]
+model_calls = 6                      # enough for a short draft after harness framing
+tool_calls = 0

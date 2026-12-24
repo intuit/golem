@@ -1,0 +1,51 @@
+#:schema ../../../schemas/agent/mcp.schema.json
+#
+# The bridge's file. These URLs are placeholders until you point the servers
+# at real MCP endpoints (or run tests with a fake server).
+#
+# Each tool says only what golem cannot learn from its server: what the model
+# is told, whether it changes anything, who may start it, whether it is asked,
+# and whether its results are trusted. Argument schemas come from the servers,
+# as they do today; nobody writes them.
+
+[servers.tickets]
+url = "http://tickets.mock/mcp"
+url_env = "TICKETS_MCP_URL"
+auth = "none"
+trust = "untrusted"                  # ticket text is written by customers
+hook = { kind = "python", path = "hooks/tickets.py" }
+
+[servers.tickets.tools.get_ticket]
+description = "Read one support ticket: its subject, the customer's messages, and its status."
+mutating = false
+
+[servers.tickets.tools.search_tickets]
+description = "Search past tickets by words. Returns ids, subjects, and how each was resolved."
+mutating = false
+
+[servers.tickets.tools.post_reply]
+description = "Post a reply on a ticket. The customer sees it at once."
+initiator = "either"                 # an approved call runs as the engineer's own
+approval = "ask"                     # asked every time; never remembered
+scope = { record = ["ticket_id"] }   # checked against the server's schema
+
+[servers.accounts]
+url = "http://accounts.mock/mcp"
+url_env = "ACCOUNTS_MCP_URL"
+auth = "none"
+trust = "untrusted"
+
+[servers.accounts.tools.lookup_account]
+description = "Read a customer account: plan, billing date, and open invoices."
+mutating = false
+
+[servers.kb]
+url = "http://kb.mock/mcp"
+url_env = "KB_MCP_URL"
+auth = "none"
+
+[servers.kb.tools.search_kb]
+description = "Search the support knowledge base. Returns article ids, titles, and the matching passage."
+mutating = false
+trust = "trusted"
+trust_reason = "Articles are written and reviewed by the support content team; customers cannot edit them."

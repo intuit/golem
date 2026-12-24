@@ -1,0 +1,29 @@
+#:schema ../../../../schemas/agent/agent.schema.json
+[agent]
+id = "fixture"
+
+[soul]
+prompt = ["prompts/main.md"]
+
+[hands]
+mcp = "mcp.toml"
+tools = ["read_thing", "write_thing"]
+
+[skills]
+dir = "skills"
+
+[budget]
+model_calls = 10
+tool_calls = 20
+child_model_calls = 5
+child_tool_calls = 8
+
+[delegation]
+max_delegations = 2
+default = "helper"
+
+[delegation.profiles]
+helper = "helper.agent.toml"
+
+[words]
+file = "words.toml"

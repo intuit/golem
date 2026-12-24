@@ -1,0 +1,491 @@
+{
+  "$defs": {
+    "AgentSection": {
+      "additionalProperties": false,
+      "description": "The `[agent]` table.",
+      "properties": {
+        "id": {
+          "description": "Stable id for this agent, used in bundles and assignment.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "BudgetSection": {
+      "additionalProperties": false,
+      "description": "The `[budget]` table on the session agent.",
+      "properties": {
+        "child_model_calls": {
+          "description": "Child allowance reserved per sub agent, when delegation is used.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "child_tool_calls": {
+          "description": "Child tool-call allowance per sub agent.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "model_calls": {
+          "description": "Maximum model calls for the session agent.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "tool_calls": {
+          "description": "Maximum tool calls for the session agent.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "model_calls",
+        "tool_calls"
+      ],
+      "type": "object"
+    },
+    "CheckInSection": {
+      "additionalProperties": false,
+      "description": "The `[delegation.check_in]` table.",
+      "properties": {
+        "every_model_calls": {
+          "description": "Wake the session agent after this many sub-agent model calls.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "near_allowance": {
+          "description": "Also wake when a sub agent nears its budget.",
+          "type": "boolean"
+        },
+        "quiet_secs": {
+          "default": 0,
+          "description": "Also wake once when a running sub agent has done nothing for this many seconds. 0, the default, never.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "every_model_calls",
+        "near_allowance"
+      ],
+      "type": "object"
+    },
+    "DelegationSection": {
+      "additionalProperties": false,
+      "description": "The `[delegation]` table on the session agent.",
+      "properties": {
+        "ask_deadline_secs": {
+          "description": "How long a sub agent's question may wait for an answer.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "check_in": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CheckInSection"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Optional periodic check-in settings."
+        },
+        "default": {
+          "description": "Profile id used when a delegate call names none.",
+          "type": "string"
+        },
+        "max_delegations": {
+          "description": "How many sub agents may run at once.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "profiles": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Named profiles and their profile file paths.",
+          "type": "object"
+        }
+      },
+      "required": [
+        "max_delegations",
+        "default",
+        "profiles"
+      ],
+      "type": "object"
+    },
+    "HandsSection": {
+      "additionalProperties": false,
+      "description": "The `[hands]` table on the session agent.",
+      "properties": {
+        "mcp": {
+          "description": "Path to `mcp.toml`, relative to the agent directory.",
+          "type": "string"
+        },
+        "search": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SearchSection"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Tools kept out of the model's tool list until a search or a skill\nloads them. Without it every held tool is sent on every call."
+        },
+        "tools": {
+          "description": "Tool names declared in that MCP config that this agent may call.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "mcp",
+        "tools"
+      ],
+      "type": "object"
+    },
+    "PromptSection": {
+      "additionalProperties": false,
+      "description": "The `[prompt]` table on the session agent.",
+      "properties": {
+        "variants": {
+          "description": "Named prompt variants rendered and verified in `prompt.lock`.",
+          "items": {
+            "$ref": "#/$defs/PromptVariantSpec"
+          },
+          "type": "array"
+        },
+        "vendor": {
+          "description": "Vendored shared prompt files verified by SHA-256 at load time.",
+          "items": {
+            "$ref": "#/$defs/VendoredFileSpec"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "PromptVariantSpec": {
+      "additionalProperties": false,
+      "description": "One `[[prompt.variants]]` entry declaring a named tool-subset or fact-set variant.",
+      "properties": {
+        "disabled_tools": {
+          "default": [],
+          "description": "Held tools withheld in this variant (evaluated against fragment `requires` gates).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "facts": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "Eligibility facts associated with this variant, recorded in `prompt.lock`.",
+          "type": "object"
+        },
+        "name": {
+          "description": "Unique variant name (cannot be `\"default\"`).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "SearchGroup": {
+      "additionalProperties": false,
+      "description": "One `[hands.search.groups.<name>]` table.",
+      "properties": {
+        "about": {
+          "description": "One line the model reads in the group catalogue.",
+          "type": "string"
+        },
+        "search": {
+          "default": true,
+          "description": "`false` makes the group skill-only: left out of the catalogue and of\n`search_tools`, loaded only by a skill that requires its tools.",
+          "type": "boolean"
+        },
+        "servers": {
+          "default": [],
+          "description": "MCP servers whose held tools join this group.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "tools": {
+          "default": [],
+          "description": "Held tools in this group, by name. Naming a tool takes it out of any\ngroup that only reaches it through `servers`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "about"
+      ],
+      "type": "object"
+    },
+    "SearchSection": {
+      "additionalProperties": false,
+      "description": "`[hands.search]`: which held tools wait until something loads them.",
+      "properties": {
+        "groups": {
+          "additionalProperties": {
+            "$ref": "#/$defs/SearchGroup"
+          },
+          "description": "Groups of deferred tools, by name. A held tool in no group is always sent.",
+          "type": "object"
+        },
+        "idle_runs": {
+          "default": 20,
+          "description": "Cleanup then drops loaded tools unused for this many runs, oldest first.",
+          "format": "uint32",
+          "maximum": 4294967295,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "loaded_limit": {
+          "default": 10,
+          "description": "Cleanup runs only when more than this many deferred tools are loaded.",
+          "format": "uint32",
+          "maximum": 4294967295,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "SkillsSection": {
+      "additionalProperties": false,
+      "description": "The `[skills]` table on the session agent.",
+      "properties": {
+        "dir": {
+          "description": "Directory of skill markdown files.",
+          "type": "string"
+        },
+        "offer": {
+          "description": "Skill ids offered via `load_skill`; every `*.md` when omitted.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "dir"
+      ],
+      "type": "object"
+    },
+    "SoulSection": {
+      "additionalProperties": false,
+      "description": "The `[soul]` table on the session agent.",
+      "properties": {
+        "behaviors": {
+          "default": [],
+          "description": "Optional `# Behaviors` fragment paths.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "max_bytes": {
+          "description": "Optional byte budget cap on every rendered variant's system prompt.",
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "model": {
+          "description": "Registered model name, when not the binary default.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "prompt": {
+          "default": [],
+          "description": "Markdown prompt files, joined in order into the system prompt.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "role": {
+          "description": "Optional `# Role` fragment path (mutually exclusive with `prompt`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "task": {
+          "default": [],
+          "description": "Optional `# Task` fragment paths.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "voice": {
+          "default": [],
+          "description": "Optional `# Voice` fragment paths.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "VendoredFileSpec": {
+      "additionalProperties": false,
+      "description": "One `[[prompt.vendor]]` entry pinning a vendored prompt file by SHA-256.",
+      "properties": {
+        "path": {
+          "description": "Agent-directory-relative path of the vendored prompt file.",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "Expected 64-character lowercase hex SHA-256 digest of the file bytes.",
+          "type": "string"
+        },
+        "source": {
+          "description": "Optional upstream source reference for audit trail.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "type": "object"
+    },
+    "WordsRef": {
+      "additionalProperties": false,
+      "description": "The `[words]` table on the session agent.",
+      "properties": {
+        "file": {
+          "description": "Path to `words.toml`, relative to the agent directory.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "preset": {
+          "description": "Built-in versioned wording preset (e.g. `\"standard-v1\"`), merged beneath any `file` overrides.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The session agent's `agent.toml`.",
+  "properties": {
+    "agent": {
+      "$ref": "#/$defs/AgentSection",
+      "description": "Which agent this directory defines."
+    },
+    "budget": {
+      "$ref": "#/$defs/BudgetSection",
+      "description": "Model-call and tool-call budgets for the session and children."
+    },
+    "delegation": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DelegationSection"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Optional sub-agent delegation settings."
+    },
+    "hands": {
+      "$ref": "#/$defs/HandsSection",
+      "description": "MCP config path and the tools this agent holds."
+    },
+    "prompt": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PromptSection"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Optional prompt variants and vendored fragment pins."
+    },
+    "skills": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SkillsSection"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Optional on-demand skills directory and offer list."
+    },
+    "soul": {
+      "$ref": "#/$defs/SoulSection",
+      "description": "System prompt fragments and optional model name."
+    },
+    "words": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/WordsRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Optional path to a `words.toml` file and/or built-in preset name."
+    }
+  },
+  "required": [
+    "agent",
+    "soul",
+    "hands",
+    "budget"
+  ],
+  "title": "AgentFile",
+  "type": "object"
+}

@@ -1,0 +1,38 @@
+#:schema ../../../../../schemas/agent/mcp.schema.json
+[servers.support]
+url = "http://support"
+auth = "none"
+
+[servers.support.tools.get_ticket]
+description = "Read a support ticket."
+mutating = false
+
+[servers.support.tools.post_reply]
+description = "Reply on a support ticket."
+
+[servers.portal]
+url = "http://portal"
+auth = "none"
+
+[servers.portal.tools.find_transaction]
+description = "Find a transaction by amount, date or payee."
+mutating = false
+
+[servers.portal.tools.list_bank_connections]
+description = "List the bank connections on the company."
+mutating = false
+
+[servers.portal.tools.post_pending_txns]
+description = "Post pending transactions to the ledger."
+
+[servers.analysis]
+url = "http://analysis"
+auth = "none"
+
+[servers.analysis.tools.describe_data]
+description = "Describe the columns of a data reference."
+mutating = false
+
+[servers.analysis.tools.batch_query_data]
+description = "Run SQL over one or more data references."
+mutating = false

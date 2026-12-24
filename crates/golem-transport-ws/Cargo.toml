@@ -1,0 +1,28 @@
+[package]
+name = "golem-transport-ws"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "WebSocket transport: one socket per session, over golem-session actors"
+
+[dependencies]
+golem-core.workspace = true
+golem-session.workspace = true
+tokio.workspace = true
+axum.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+serde_json = { workspace = true, features = ["raw_value"] }
+futures.workspace = true
+
+[dev-dependencies]
+tokio-tungstenite.workspace = true
+futures.workspace = true
+serde_json.workspace = true
+# The bench will poll /debug/stats over HTTP, so the test that asserts the
+# route exists should reach it the same way rather than through the registry.
+reqwest = { workspace = true, features = ["blocking"] }
+
+[lints.rust]
+unsafe_code = "forbid"

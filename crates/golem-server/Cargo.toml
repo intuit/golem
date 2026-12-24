@@ -1,0 +1,24 @@
+[package]
+name = "golem-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+golem-core.workspace = true
+# For its defaults: a flag default has to *be* the constant the session uses,
+# not a copy of the number, which would go stale the moment the constant moved.
+# Already in the graph — `golem-transport-ws` spawns sessions — so this buys
+# the names rather than the dependency.
+golem-session.workspace = true
+golem-transport-ws.workspace = true
+anyhow.workspace = true
+thiserror.workspace = true
+clap.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
+
+[lints.rust]
+unsafe_code = "forbid"

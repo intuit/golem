@@ -1,0 +1,18 @@
+package golem:script;
+
+/// Everything a program can reach. Each call is judged by the session.
+interface host {
+  /// Capabilities this program may call, by name.
+  capabilities: func() -> list<string>;
+  /// Call a capability with keyword arguments as a JSON object; the result is JSON.
+  call: func(name: string, args: string) -> string;
+  /// Call a capability and keep its records host-side as a frame; returns the handle as JSON.
+  table: func(name: string, args: string) -> string;
+  /// Run a frame request (`{"h"}`, `{"rows"}` or `{"sql", "bind"}`) and return its rows as JSON.
+  fetch: func(request: string) -> string;
+}
+
+world runner {
+  import host;
+  export run: func(src: string) -> string;
+}

@@ -1,0 +1,74 @@
+#:schema ../../../../../schemas/agent/words.schema.json
+[delegate]
+description = "Delegate a sub-task."
+profiles_heading = "Profiles:"
+
+[delegate.args]
+task = "The task."
+profile = "Which profile."
+persona = "Persona text."
+hands = "Tools to grant."
+model = "Model override."
+model_calls = "Model call cap."
+
+[list_sub_agents]
+description = "List sub agents."
+
+[check_sub_agent]
+description = "Check one sub agent."
+
+[check_sub_agent.args]
+id = "Sub agent id."
+
+[read_sub_agent]
+description = "Read a sub agent call."
+
+[read_sub_agent.args]
+id = "Sub agent id."
+call = "Call number."
+
+[steer_sub_agent]
+description = "Steer a sub agent."
+
+[steer_sub_agent.args]
+id = "Sub agent id."
+text = "What to say."
+interrupt = "Interrupt now."
+
+[cancel_sub_agent]
+description = "Cancel a sub agent."
+
+[cancel_sub_agent.args]
+id = "Sub agent id."
+
+[ask_parent]
+description = "Ask the parent."
+
+[ask_parent.args]
+question = "The question."
+
+[give_up]
+description = "Give up."
+
+[give_up.args]
+reason = "Why."
+
+[messages]
+asked = "A sub agent asked."
+check_in = "Check in on a sub agent."
+no_answer = "No answer came."
+too_many = "Too many questions."
+
+[child]
+morals = "Be careful."
+hands_heading = "Tools:"
+allowance_heading = "Budget:"
+closing_heading = "When done:"
+resume = "Resume after failure."
+
+[load_skill]
+description = "Load a skill."
+skills_heading = "Skills:"
+
+[load_skill.args]
+skill = "Skill id."

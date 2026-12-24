@@ -1,0 +1,23 @@
+#:schema ../../../schemas/agent/profile.schema.json
+#
+# A profile: the sub agent the session agent gets when it names none.
+
+[agent]
+id = "researcher"
+purpose = "Searches the knowledge base and past tickets for how a problem was solved before, and reports what it found."
+
+[soul]
+prompt = ["prompts/researcher.md"]
+persona = "fixed"                    # a call's persona is ignored
+model = "fast"
+
+[hands]
+# The ceiling. A delegate call may grant these or fewer, never others.
+tools = ["search_kb", "search_tickets"]
+
+[skills]
+offer = ["kb-search-method"]
+
+[budget]
+model_calls = 8
+tool_calls = 12

@@ -1,0 +1,240 @@
+{
+  "$defs": {
+    "Persona": {
+      "description": "How a profile treats the delegate call's persona argument.",
+      "oneOf": [
+        {
+          "const": "fixed",
+          "description": "The profile ignores call persona text.",
+          "type": "string"
+        },
+        {
+          "const": "from_call",
+          "description": "The call must supply persona text.",
+          "type": "string"
+        }
+      ]
+    },
+    "ProfileAgentSection": {
+      "additionalProperties": false,
+      "description": "The `[agent]` table on a profile file.",
+      "properties": {
+        "id": {
+          "description": "Profile id, referenced from delegate calls and maps.",
+          "type": "string"
+        },
+        "purpose": {
+          "description": "One-line description shown in the generated profile list.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "purpose"
+      ],
+      "type": "object"
+    },
+    "ProfileBudgetSection": {
+      "additionalProperties": false,
+      "description": "The `[budget]` table on a profile file.",
+      "properties": {
+        "model_calls": {
+          "description": "Maximum model calls for a sub agent using this profile.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "tool_calls": {
+          "description": "Maximum tool calls for a sub agent using this profile.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "model_calls",
+        "tool_calls"
+      ],
+      "type": "object"
+    },
+    "ProfileHandsSection": {
+      "additionalProperties": false,
+      "description": "The `[hands]` table on a profile file.",
+      "properties": {
+        "search": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SearchSection"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "This profile's own deferred tools. Without it every tool a sub agent\nis granted is sent on every call."
+        },
+        "tools": {
+          "description": "Tools a delegate call may grant, up to this list.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "tools"
+      ],
+      "type": "object"
+    },
+    "ProfileSkillsSection": {
+      "additionalProperties": false,
+      "description": "The `[skills]` table on a profile file.",
+      "properties": {
+        "offer": {
+          "description": "Skill ids this profile may load on demand.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "offer"
+      ],
+      "type": "object"
+    },
+    "ProfileSoulSection": {
+      "additionalProperties": false,
+      "description": "The `[soul]` table on a profile file.",
+      "properties": {
+        "model": {
+          "description": "Registered model name when this profile fixes one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "persona": {
+          "$ref": "#/$defs/Persona",
+          "description": "Whether the call supplies persona text or the profile fixes it."
+        },
+        "prompt": {
+          "description": "Markdown prompt files for the sub agent.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "prompt",
+        "persona"
+      ],
+      "type": "object"
+    },
+    "SearchGroup": {
+      "additionalProperties": false,
+      "description": "One `[hands.search.groups.<name>]` table.",
+      "properties": {
+        "about": {
+          "description": "One line the model reads in the group catalogue.",
+          "type": "string"
+        },
+        "search": {
+          "default": true,
+          "description": "`false` makes the group skill-only: left out of the catalogue and of\n`search_tools`, loaded only by a skill that requires its tools.",
+          "type": "boolean"
+        },
+        "servers": {
+          "default": [],
+          "description": "MCP servers whose held tools join this group.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "tools": {
+          "default": [],
+          "description": "Held tools in this group, by name. Naming a tool takes it out of any\ngroup that only reaches it through `servers`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "about"
+      ],
+      "type": "object"
+    },
+    "SearchSection": {
+      "additionalProperties": false,
+      "description": "`[hands.search]`: which held tools wait until something loads them.",
+      "properties": {
+        "groups": {
+          "additionalProperties": {
+            "$ref": "#/$defs/SearchGroup"
+          },
+          "description": "Groups of deferred tools, by name. A held tool in no group is always sent.",
+          "type": "object"
+        },
+        "idle_runs": {
+          "default": 20,
+          "description": "Cleanup then drops loaded tools unused for this many runs, oldest first.",
+          "format": "uint32",
+          "maximum": 4294967295,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "loaded_limit": {
+          "default": 10,
+          "description": "Cleanup runs only when more than this many deferred tools are loaded.",
+          "format": "uint32",
+          "maximum": 4294967295,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "A sub-agent profile file (`*.agent.toml`).",
+  "properties": {
+    "agent": {
+      "$ref": "#/$defs/ProfileAgentSection",
+      "description": "Profile identity and purpose string for the delegate tool."
+    },
+    "budget": {
+      "$ref": "#/$defs/ProfileBudgetSection",
+      "description": "Sub-agent model and tool budgets."
+    },
+    "hands": {
+      "$ref": "#/$defs/ProfileHandsSection",
+      "description": "Tool ceiling for this profile."
+    },
+    "skills": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ProfileSkillsSection"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Optional skills this profile may load."
+    },
+    "soul": {
+      "$ref": "#/$defs/ProfileSoulSection",
+      "description": "Prompt fragments and persona mode for the sub agent."
+    }
+  },
+  "required": [
+    "agent",
+    "soul",
+    "hands",
+    "budget"
+  ],
+  "title": "ProfileFile",
+  "type": "object"
+}

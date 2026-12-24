@@ -1,0 +1,15 @@
+#:schema ../../../../schemas/agent/profile.schema.json
+[agent]
+id = "helper"
+purpose = "Reads things for the session agent."
+
+[soul]
+prompt = ["prompts/helper.md"]
+persona = "fixed"
+
+[hands]
+tools = ["read_thing"]
+
+[budget]
+model_calls = 4
+tool_calls = 6

@@ -1,0 +1,20 @@
+[package]
+name = "golem-postgres"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "The pool, runtime bridge, and schema bootstrap Golem's Postgres adapters share"
+
+[dependencies]
+golem-core.workspace = true
+sqlx.workspace = true
+tokio.workspace = true
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"

@@ -1,0 +1,36 @@
+[package]
+name = "golem-agent"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Agents from a directory of config files: decoding, checks, the bundle, and a session Config."
+
+[dependencies]
+golem-core.workspace = true
+golem-session.workspace = true
+golem-mcp = { workspace = true, features = ["schema"] }
+golem-context-dir.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+toml = "0.8"
+schemars.workspace = true
+sha2.workspace = true
+hex.workspace = true
+serde_norway.workspace = true
+pulldown-cmark.workspace = true
+rustix.workspace = true
+
+[dev-dependencies]
+golem-mcp = { workspace = true, features = ["testing", "schema"] }
+jsonschema = "0.29"
+anyhow = "1"
+tempfile = "3"
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"

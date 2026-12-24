@@ -1,0 +1,423 @@
+{
+  "$defs": {
+    "BindSource": {
+      "description": "A trusted-scope field an argument may be bound to.",
+      "oneOf": [
+        {
+          "const": "scope.tenant",
+          "description": "The session's tenant.",
+          "type": "string"
+        },
+        {
+          "const": "scope.subject",
+          "description": "The session's subject.",
+          "type": "string"
+        },
+        {
+          "const": "scope.session",
+          "description": "The session itself.",
+          "type": "string"
+        },
+        {
+          "const": "scope.app",
+          "description": "The app the session authors. A call from a session with none fails.",
+          "type": "string"
+        }
+      ]
+    },
+    "BreakerSpec": {
+      "additionalProperties": false,
+      "description": "A server's `[servers.<name>.breaker]` table: how hard one call tries and\nwhen the server is treated as down. Each key left out keeps the process's\npolicy.",
+      "properties": {
+        "attempts": {
+          "description": "Sends within one call, counting the first. Only a send that never\nleft is sent again.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "backoff_base_ms": {
+          "description": "The first wait between sends; it doubles per send.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "backoff_cap_ms": {
+          "description": "The longest wait between sends.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "open_after": {
+          "description": "Consecutive failures that mark the server down.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "probe_base_secs": {
+          "description": "The first wait before probing a down server; it doubles per failed\nprobe.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "probe_cap_secs": {
+          "description": "The longest wait between probes.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "HookKind": {
+      "description": "Which hook implementation a server uses.",
+      "oneOf": [
+        {
+          "const": "python",
+          "description": "A Python source file, run by the root's Python runtime.",
+          "type": "string"
+        },
+        {
+          "const": "rust",
+          "description": "A hook compiled into the binary.",
+          "type": "string"
+        }
+      ]
+    },
+    "HookSpec": {
+      "additionalProperties": false,
+      "description": "`hook = { kind = \"python\", path = \"…\" }` or `{ kind = \"rust\", name = \"…\" }`.",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/HookKind",
+          "description": "Which implementation."
+        },
+        "name": {
+          "default": null,
+          "description": "For `rust`: the name the root registered it under.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "default": null,
+          "description": "For `python`: the source file, relative to the config file.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "type": "object"
+    },
+    "ScopeConfig": {
+      "additionalProperties": false,
+      "description": "`scope = { record = [...] }`, `{ kind = [...], record = [...] }`, or\n`{ domain = \"...\" }`. Field names are pointers into the tool's\nparameters; a bare name is a top-level field.",
+      "properties": {
+        "domain": {
+          "default": null,
+          "description": "The field holding a URL.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "default": [],
+          "description": "Fields naming the record's type.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "record": {
+          "default": [],
+          "description": "Fields naming the record.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "Server": {
+      "additionalProperties": false,
+      "description": "One MCP server.",
+      "properties": {
+        "auth": {
+          "description": "How calls authenticate. Required, so \"no credential\" is said, not\nassumed.",
+          "oneOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "properties": {
+                "kind": {
+                  "pattern": "^[a-z][a-z0-9_]*$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "breaker": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BreakerSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "This server's circuit breaker, where it differs from the process's."
+        },
+        "discover": {
+          "default": true,
+          "description": "Whether the bridge asks the server for its tools. `false` registers\nthe configured tools without asking, for a server whose every\nexchange needs a session's credential, which discovery runs without.\nEvery tool then declares its own `parameters`.",
+          "type": "boolean"
+        },
+        "hook": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HookSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Per-server argument and result logic."
+        },
+        "timeout_secs": {
+          "default": 30,
+          "description": "Per request.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "tools": {
+          "additionalProperties": {
+            "$ref": "#/$defs/ToolConfig"
+          },
+          "description": "The allowlist: only these tools are exposed.",
+          "type": "object"
+        },
+        "trust": {
+          "default": "untrusted",
+          "description": "Default trust for this server's tools.",
+          "enum": [
+            "trusted",
+            "untrusted"
+          ],
+          "type": "string"
+        },
+        "url": {
+          "description": "Streamable HTTP endpoint, path included.",
+          "type": "string"
+        },
+        "url_env": {
+          "default": null,
+          "description": "Environment variable that overrides `url` when set and not blank.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "url",
+        "auth"
+      ],
+      "type": "object"
+    },
+    "ToolConfig": {
+      "additionalProperties": false,
+      "description": "One allowlisted tool and its declaration.",
+      "properties": {
+        "approval": {
+          "default": "refuse",
+          "description": "Whether a call refused for untrusted control, or any call to a\nscoped tool, is put to the principal. Needs `initiator = \"either\"`.",
+          "enum": [
+            "refuse",
+            "ask",
+            "ask_or_auto"
+          ],
+          "type": "string"
+        },
+        "arg_descriptions": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "Per-argument text added to the schema.",
+          "type": "object"
+        },
+        "as": {
+          "default": null,
+          "description": "Name offered to the model, when the server's will not do.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "backgroundable": {
+          "default": false,
+          "description": "Whether it may run in the background.",
+          "type": "boolean"
+        },
+        "bind": {
+          "additionalProperties": {
+            "$ref": "#/$defs/BindSource"
+          },
+          "description": "Arguments filled from trusted scope and refused from the model.",
+          "type": "object"
+        },
+        "class": {
+          "default": "operational",
+          "description": "Classification; at most `operational`.",
+          "enum": [
+            "operational",
+            "customer_content",
+            "sensitive"
+          ],
+          "type": "string"
+        },
+        "composable": {
+          "default": false,
+          "description": "Whether a `run_code` program may call it. A program reaches a deferred\ntool only once it is loaded, as the model would.",
+          "type": "boolean"
+        },
+        "description": {
+          "description": "What the model reads. The server's description is never shown.",
+          "type": "string"
+        },
+        "egress": {
+          "default": false,
+          "description": "Whether it sends data out of the session. Lets a non-mutating tool\ndeclare `approval`, and subjects it to the untrusted-control rule.",
+          "type": "boolean"
+        },
+        "initiator": {
+          "default": "model",
+          "description": "Who may call it.",
+          "enum": [
+            "model",
+            "principal",
+            "either"
+          ],
+          "type": "string"
+        },
+        "mutating": {
+          "default": true,
+          "description": "Whether it changes anything. Defaults to `true`, which fails closed.",
+          "type": "boolean"
+        },
+        "parameters": {
+          "description": "Where the argument schema comes from.",
+          "oneOf": [
+            {
+              "enum": [
+                "server",
+                "open"
+              ],
+              "type": "string"
+            },
+            {
+              "properties": {
+                "type": {
+                  "const": "object"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "read_back": {
+          "default": null,
+          "description": "Capability that returns what this write stores, when every model reads\nit back untrusted; exempts a non-egress write from the untrusted-control\nrule. MCP servers are not sent the call's flow label, so clients reading\nthe stored data outside the model see no untrusted-origin mark.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "scope": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ScopeConfig"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Which argument fields say what a call targets."
+        },
+        "trust": {
+          "default": null,
+          "description": "Overrides the server's trust.",
+          "enum": [
+            "trusted",
+            "untrusted"
+          ],
+          "type": "string"
+        },
+        "trust_reason": {
+          "default": null,
+          "description": "Required when the resolved trust is `trusted`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "description"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The whole file.",
+  "properties": {
+    "servers": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Server"
+      },
+      "description": "Servers by the name the file gives them.",
+      "type": "object"
+    }
+  },
+  "title": "Config",
+  "type": "object"
+}

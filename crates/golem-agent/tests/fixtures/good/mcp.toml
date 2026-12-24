@@ -1,0 +1,11 @@
+#:schema ../../../../schemas/agent/mcp.schema.json
+[servers.s]
+url = "http://fixture"
+auth = "none"
+
+[servers.s.tools.read_thing]
+description = "Read a thing."
+mutating = false
+
+[servers.s.tools.write_thing]
+description = "Write a thing."

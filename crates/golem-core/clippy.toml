@@ -1,0 +1,11 @@
+# The union of the bans the eighteen collapsed crates carried.
+#
+# A denylist of method paths loses to an unbounded supply of paths -- the clock
+# can still be read through a name not listed here. These are a signpost, not a
+# guarantee; `xtask check-walls` holds the invariants that actually bind.
+disallowed-methods = [
+    { path = "std::env::var", reason = "env parsing lives in golem-server" },
+    { path = "std::env::var_os", reason = "env parsing lives in golem-server" },
+    { path = "std::time::Instant::now", reason = "the core has no clock" },
+    { path = "std::time::SystemTime::now", reason = "the core has no clock" },
+]

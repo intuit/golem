@@ -1,0 +1,26 @@
+[package]
+name = "golem-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Golem ports, execution engine, and port conformance suites"
+
+[dependencies]
+golem-core-macros.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+sha2.workspace = true
+hex.workspace = true
+base64.workspace = true
+hmac.workspace = true
+
+[features]
+# Lets a stream describe the harness: tool names, model identity, run
+# counters, gateway failure text. Off by default so a production artifact
+# cannot emit `Detail::Diagnostic` whatever its configuration says.
+diagnostic-stream = []
+
+[lints.rust]
+unsafe_code = "forbid"

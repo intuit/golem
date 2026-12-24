@@ -1,0 +1,318 @@
+{
+  "$defs": {
+    "ChildWords": {
+      "additionalProperties": false,
+      "description": "The `[child]` table in `words.toml`.",
+      "properties": {
+        "allowance_heading": {
+          "description": "Heading before budget numbers.",
+          "type": "string"
+        },
+        "closing_heading": {
+          "description": "Heading before closing instructions.",
+          "type": "string"
+        },
+        "hands_heading": {
+          "description": "Heading before the granted tool list.",
+          "type": "string"
+        },
+        "morals": {
+          "description": "Morals block prepended to sub-agent prompts.",
+          "type": "string"
+        },
+        "resume": {
+          "description": "Text after a failed model call on a sub agent.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "morals",
+        "hands_heading",
+        "allowance_heading",
+        "closing_heading",
+        "resume"
+      ],
+      "type": "object"
+    },
+    "DelegateArgs": {
+      "additionalProperties": false,
+      "description": "The `[delegate.args]` table.",
+      "properties": {
+        "hands": {
+          "description": "Description of the hands argument.",
+          "type": "string"
+        },
+        "model": {
+          "description": "Description of the model argument.",
+          "type": "string"
+        },
+        "model_calls": {
+          "description": "Description of the model_calls argument.",
+          "type": "string"
+        },
+        "persona": {
+          "description": "Description of the persona argument.",
+          "type": "string"
+        },
+        "profile": {
+          "description": "Description of the profile argument.",
+          "type": "string"
+        },
+        "task": {
+          "description": "Description of the task argument.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "task",
+        "profile",
+        "persona",
+        "hands",
+        "model",
+        "model_calls"
+      ],
+      "type": "object"
+    },
+    "DelegateWords": {
+      "additionalProperties": false,
+      "description": "The `[delegate]` table in `words.toml`.",
+      "properties": {
+        "args": {
+          "$ref": "#/$defs/DelegateArgs",
+          "description": "Argument descriptions for the delegate tool."
+        },
+        "description": {
+          "description": "Tool description shown to the session model.",
+          "type": "string"
+        },
+        "profiles_heading": {
+          "description": "Heading before the generated profile list.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "description",
+        "profiles_heading",
+        "args"
+      ],
+      "type": "object"
+    },
+    "LoadSkillArgs": {
+      "additionalProperties": false,
+      "description": "The `[load_skill.args]` table.",
+      "properties": {
+        "skill": {
+          "description": "Description of the skill id argument.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "skill"
+      ],
+      "type": "object"
+    },
+    "LoadSkillWords": {
+      "additionalProperties": false,
+      "description": "The `[load_skill]` table in `words.toml`.",
+      "properties": {
+        "args": {
+          "$ref": "#/$defs/LoadSkillArgs",
+          "description": "Argument descriptions for load_skill."
+        },
+        "description": {
+          "description": "Tool description shown to the model.",
+          "type": "string"
+        },
+        "skills_heading": {
+          "description": "Heading before the generated skill list.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "description",
+        "skills_heading",
+        "args"
+      ],
+      "type": "object"
+    },
+    "MessageWords": {
+      "additionalProperties": false,
+      "description": "The `[messages]` table in `words.toml`.",
+      "properties": {
+        "asked": {
+          "description": "Text when a sub agent asked a question.",
+          "type": "string"
+        },
+        "check_in": {
+          "description": "Text for periodic check-in nudges.",
+          "type": "string"
+        },
+        "no_answer": {
+          "description": "Text when an ask deadline expired.",
+          "type": "string"
+        },
+        "too_many": {
+          "description": "Text when ask limits are exhausted.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "asked",
+        "check_in",
+        "no_answer",
+        "too_many"
+      ],
+      "type": "object"
+    },
+    "ToolWords": {
+      "additionalProperties": false,
+      "description": "Wording for a supervision tool with optional per-argument text.",
+      "properties": {
+        "args": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "Per-argument descriptions, keyed by argument name.",
+          "type": "object"
+        },
+        "description": {
+          "description": "Tool description shown to the model.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "description"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Author-written harness and tool wording (`words.toml`).",
+  "properties": {
+    "ask_parent": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ToolWords"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Wording for `ask_parent`."
+    },
+    "cancel_sub_agent": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ToolWords"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Wording for `cancel_sub_agent`."
+    },
+    "check_sub_agent": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ToolWords"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Wording for `check_sub_agent`."
+    },
+    "child": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ChildWords"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Sub-agent framing blocks appended to child prompts."
+    },
+    "delegate": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DelegateWords"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Wording for the delegate tool, when present."
+    },
+    "give_up": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ToolWords"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Wording for `give_up`."
+    },
+    "list_sub_agents": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ToolWords"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Wording for `list_sub_agents`."
+    },
+    "load_skill": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/LoadSkillWords"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Wording for `load_skill`."
+    },
+    "messages": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/MessageWords"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Harness messages injected into parent or child turns."
+    },
+    "read_sub_agent": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ToolWords"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Wording for `read_sub_agent`."
+    },
+    "steer_sub_agent": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ToolWords"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Wording for `steer_sub_agent`."
+    }
+  },
+  "title": "WordsFile",
+  "type": "object"
+}

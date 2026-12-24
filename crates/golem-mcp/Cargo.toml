@@ -1,0 +1,30 @@
+[package]
+name = "golem-mcp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "MCP over streamable HTTP, and a bridge that turns configured MCP tools into Golem capabilities."
+
+[features]
+# Exposes `bridge::testing::FakeServer` to other crates' tests.
+testing = []
+# JSON Schema for `mcp.toml` editor support.
+schema = ["dep:schemars"]
+
+[dependencies]
+golem-core.workspace = true
+schemars = { workspace = true, optional = true }
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+toml = "0.8"
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"

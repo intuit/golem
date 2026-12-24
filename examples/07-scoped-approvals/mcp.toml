@@ -1,0 +1,61 @@
+# The demo answers every request in memory.
+# A tool with an approval sets `initiator = "either"`: an approved call runs
+# as the principal's own, so a principal must be able to make it.
+
+[servers.bi]
+url = "http://bi.mock/mcp"
+auth = "none"
+
+[servers.bi.tools.run_report]        # read; results are untrusted
+description = "Run a BI report. Its rows are customer-written text."
+mutating = false
+
+[servers.billing]
+url = "http://billing.mock/mcp"
+auth = "none"
+
+[servers.billing.tools.update_invoice]   # writes one type
+description = "Change fields on one invoice."
+initiator = "either"
+approval = "ask_or_auto"
+scope = { record = ["/invoice/Id"] }
+
+[servers.billing.tools.write_entity]     # writes any type
+description = "Change fields on any entity, by type and id."
+initiator = "either"
+approval = "ask_or_auto"
+scope = { kind = ["entity_type"], record = ["id"] }
+
+[servers.billing.tools.create_entity]    # no id yet, so no record to remember
+description = "Create an entity of a type."
+initiator = "either"
+approval = "ask_or_auto"
+scope = { kind = ["entity_type"], record = ["id"] }
+
+[servers.billing.tools.void_invoice]     # irreversible: ask every time
+description = "Void an invoice. Cannot be undone."
+initiator = "either"
+approval = "ask"
+scope = { record = ["invoice_id"] }
+
+[servers.billing.tools.delete_customer]  # unscoped, default approval: refuse
+description = "Delete a customer."
+
+[servers.billing.tools.send_reminder]    # changes state at the recipient and sends data out
+description = "Email a customer a reminder about open invoices."
+initiator = "either"
+approval = "ask_or_auto"
+egress = true
+scope = { record = ["customer_id"] }
+
+[servers.web]
+url = "http://web.mock/mcp"
+auth = "none"
+
+[servers.web.tools.web_fetch]
+description = "Fetch a web page."
+initiator = "either"
+mutating = false
+egress = true
+approval = "ask_or_auto"
+scope = { domain = "url" }

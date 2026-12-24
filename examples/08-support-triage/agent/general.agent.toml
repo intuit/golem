@@ -1,0 +1,25 @@
+#:schema ../../../schemas/agent/profile.schema.json
+#
+# A profile the session agent programs per call: it writes the persona.
+#
+# A model-written persona is text a ticket can shape, so a from_call profile
+# may hold only tools that change nothing. Adding post_reply here fails load:
+#   general.agent.toml: persona = "from_call" cannot hold mutating tool "post_reply"
+
+[agent]
+id = "general"
+purpose = "A sub agent you describe yourself, for a read-only sub-task no other profile fits."
+
+[soul]
+prompt = ["prompts/general.md"]      # used when the call writes no persona
+persona = "from_call"
+
+[hands]
+tools = ["get_ticket", "lookup_account", "search_tickets", "search_kb"]
+
+[skills]
+offer = ["refund-policy"]            # hidden unless lookup_account is granted
+
+[budget]
+model_calls = 10
+tool_calls = 16

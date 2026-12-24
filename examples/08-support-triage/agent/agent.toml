@@ -1,0 +1,51 @@
+#:schema ../../../schemas/agent/agent.schema.json
+#
+# The session agent: the one the support engineer talks to.
+
+[agent]
+id = "support-triage"
+
+[soul]
+# Joined with a blank line, in this order, into the session's system prompt.
+prompt = ["prompts/triage.md", "prompts/tone.md"]
+model = "default"                    # a name the binary registered
+
+[hands]
+mcp = "mcp.toml"
+# Which of mcp.toml's tools this agent holds. Each must be declared there.
+tools = [
+  "get_ticket",
+  "search_tickets",
+  "lookup_account",
+  "search_kb",
+  "post_reply",
+]
+
+[skills]
+dir = "skills"
+# Loaded on demand with load_skill. kb-search-method is not offered here:
+# only the researcher profile offers it.
+offer = ["refund-policy", "escalation"]
+
+[budget]
+model_calls = 30
+tool_calls = 60
+child_model_calls = 10               # what each sub agent is reserved
+child_tool_calls = 16
+
+[delegation]
+max_delegations = 2                  # how many may run at once
+default = "researcher"               # when a delegate call names no profile
+ask_deadline_secs = 120              # how long a sub agent's question waits
+
+[delegation.check_in]
+every_model_calls = 6                # wake the session agent this often
+near_allowance = true                # and when a sub agent nears its budget
+
+[delegation.profiles]
+researcher = "researcher.agent.toml"
+reply_writer = "reply_writer.agent.toml"
+general = "general.agent.toml"
+
+[words]
+file = "words.toml"

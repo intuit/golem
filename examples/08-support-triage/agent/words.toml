@@ -1,0 +1,99 @@
+#:schema ../../../schemas/agent/words.schema.json
+#
+# Every word the harness shows a model about delegation and skills. golem
+# ships no prompt text of its own, so an agent that delegates or loads skills
+# writes all of it here. Every key in a section is required.
+
+# ---------------------------------------------------------------- delegate
+
+[delegate]
+description = """
+Hand a separable sub-task to a sub agent and get back its report. Use it when \
+a sub-task would fill your context with searching, or when a draft is long \
+enough to write on its own. Do not delegate what one tool call answers."""
+# The loader appends the profile list under this heading.
+profiles_heading = "Profiles you can choose:"
+
+[delegate.args]
+task = "What the sub agent should do, in full. It sees nothing but this and its profile's prompt."
+profile = "Which profile to use, from the list above. Omit for the default."
+persona = "Who the sub agent should be. Only profiles that take a persona use it."
+hands = "Tools to grant, from the profile's list. Fewer is better. Empty for a profile with no tools."
+model = "Which model the sub agent runs on, when its profile does not fix one."
+model_calls = "A cap on the sub agent's model calls, below its profile's budget."
+
+# ------------------------------------------------------------- supervision
+
+[list_sub_agents]
+description = "List the sub agents you started, with each one's profile, state, and spend."
+
+[check_sub_agent]
+description = "See what one sub agent has done so far: its calls, what it last said, and any question it is waiting on."
+
+[check_sub_agent.args]
+id = "The sub agent's id, from list_sub_agents."
+
+[read_sub_agent]
+description = "Read the full result of one call a sub agent made."
+
+[read_sub_agent.args]
+id = "The sub agent's id."
+call = "Which call, numbered from 1 as check_sub_agent lists them."
+
+[steer_sub_agent]
+description = "Tell a running sub agent something: an answer to its question, or a correction."
+
+[steer_sub_agent.args]
+id = "The sub agent's id."
+text = "What to tell it."
+interrupt = "Cut in now instead of at its next step. Only for a sub agent going the wrong way."
+
+[cancel_sub_agent]
+description = "Stop a sub agent. It reports nothing further."
+
+[cancel_sub_agent.args]
+id = "The sub agent's id."
+
+# Offered to every sub agent.
+
+[ask_parent]
+description = "Ask the agent that started you one question, when you cannot go on without its answer."
+
+[ask_parent.args]
+question = "The question, complete enough to answer without reading your work."
+
+[give_up]
+description = "Stop and say why, when the task cannot be done with what you hold."
+
+[give_up.args]
+reason = "What stopped you, and what would be needed to finish."
+
+# Harness messages. The sub agent's id, and for check_in its spend, follow.
+
+[messages]
+asked = "Harness note: a sub agent is waiting on your answer. Read its question with check_sub_agent and answer with steer_sub_agent. Sub agent"
+check_in = "Harness note: check this sub agent with check_sub_agent if it may be stuck, steer or cancel it if it is off track, and otherwise end your turn. Sub agent"
+no_answer = "No answer came. Carry on with your best judgement and say in your report what you assumed, or call give_up if you cannot."
+too_many = "You have asked all the questions you may. Carry on with your best judgement, or call give_up with your reason."
+
+# ------------------------------------------------- sub agent framing (child)
+
+[child]
+morals = """
+Report what you found and what you did not check. Never invent a ticket id, \
+an article, or an account detail. If the task asks for something you cannot \
+do with the tools you hold, say so instead of working around it."""
+hands_heading = "Tools you hold:"
+allowance_heading = "Model calls you may make:"
+closing_heading = "Model calls you have left:"
+resume = "Your last model call failed. Continue from where you were; do not repeat calls that already returned."
+
+# ------------------------------------------------------------- load_skill
+
+[load_skill]
+description = "Pull in a working method before starting the kind of work it covers. The body applies from the point you load it."
+# The loader appends the skills this holder can load under this heading.
+skills_heading = "Skills you can load, by id:"
+
+[load_skill.args]
+skill = "The id of the skill, exactly as listed."

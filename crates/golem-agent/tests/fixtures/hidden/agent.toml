@@ -1,0 +1,38 @@
+#:schema ../../../../../schemas/agent/agent.schema.json
+[agent]
+id = "hidden"
+
+[soul]
+prompt = ["prompts/main.md"]
+
+[hands]
+mcp = "mcp.toml"
+tools = ["get_ticket", "post_reply", "find_transaction", "list_bank_connections",
+         "post_pending_txns", "describe_data", "batch_query_data"]
+
+[hands.search]
+
+[hands.search.groups.portal]      # searchable: found by search_tools
+about = "Find transactions and bank connections in the portal"
+servers = ["portal"]
+
+[hands.search.groups.ledger]      # skill-only: bookkeeping.md loads it
+about = "Post pending transactions to the ledger"
+tools = ["post_pending_txns"]     # portal serves it too; naming it here takes it out of "portal"
+search = false
+
+[hands.search.groups.analysis]    # skill-only: data-analysis.md loads it
+about = "SQL over data references"
+servers = ["analysis"]
+search = false
+
+[skills]
+dir = "skills"                    # data-analysis.md requires describe_data, batch_query_data
+                                  # bookkeeping.md requires post_pending_txns
+
+[budget]
+model_calls = 20
+tool_calls = 40
+
+[words]
+file = "words.toml"

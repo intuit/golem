@@ -1,0 +1,134 @@
+[workspace]
+resolver = "2"
+members = [
+    ".", "crates/*", "xtask",
+    "examples/01-docs-qa",
+    "examples/02-one-loop",
+    "examples/03-flow-labels",
+    "examples/05-steer-cancel",
+    "examples/06-sub-agents",
+    "examples/07-scoped-approvals",
+    "examples/09-run-code",
+    "examples/10-memory",
+]
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+[workspace.package]
+version = "0.47.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+
+[workspace.dependencies]
+golem = { path = "." }
+golem-agent = { path = "crates/golem-agent" }
+golem-core = { path = "crates/golem-core" }
+golem-core-macros = { path = "crates/golem-core-macros" }
+golem-context-dir = { path = "crates/golem-context-dir" }
+golem-context-postgres = { path = "crates/golem-context-postgres" }
+golem-journal-sqlite = { path = "crates/golem-journal-sqlite" }
+golem-journal-postgres = { path = "crates/golem-journal-postgres" }
+golem-journal-dynamodb = { path = "crates/golem-journal-dynamodb" }
+golem-knowledge-sqlite = { path = "crates/golem-knowledge-sqlite" }
+golem-knowledge-postgres = { path = "crates/golem-knowledge-postgres" }
+golem-source-sqlite = { path = "crates/golem-source-sqlite" }
+golem-source-postgres = { path = "crates/golem-source-postgres" }
+golem-postgres = { path = "crates/golem-postgres" }
+golem-mcp = { path = "crates/golem-mcp" }
+golem-sandbox-local = { path = "crates/golem-sandbox-local" }
+golem-session = { path = "crates/golem-session" }
+golem-transport-ws = { path = "crates/golem-transport-ws" }
+golem-server = { path = "crates/golem-server" }
+golem-trace-langfuse = { path = "crates/golem-trace-langfuse" }
+
+schemars = "1"
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.145"
+url = "2.5.8"
+psl = "2"
+thiserror = "2.0.17"
+anyhow = "1.0.100"
+sha2 = "0.10.9"
+hex = "0.4.3"
+serde_norway = "0.9.42"
+base64 = "0.22.1"
+hmac = "0.12.1"
+tokio = { version = "1.47.1", features = ["rt-multi-thread", "macros", "sync", "time", "net", "io-util", "signal", "fs", "process"] }
+tracing = "0.1.41"
+axum = { version = "0.8.4", features = ["ws"] }
+sqlx = { version = "0.8.6", default-features = false, features = ["runtime-tokio-rustls", "postgres"] }
+# No default features: the defaults pull aws-lc-rs for TLS, and the workspace
+# already builds ring. `golem-journal-dynamodb` supplies the HTTPS client.
+aws-config = { version = "1.13.0", default-features = false, features = ["rt-tokio", "behavior-version-latest"] }
+aws-sdk-dynamodb = { version = "1.134.0", default-features = false, features = ["rt-tokio", "behavior-version-latest"] }
+aws-sdk-s3 = { version = "1.155.0", default-features = false, features = ["rt-tokio", "behavior-version-latest"] }
+aws-smithy-http-client = { version = "1.5.2", default-features = false, features = ["rustls-ring", "rt-tokio"] }
+reqwest = { version = "0.12.23", default-features = false, features = ["json", "rustls-tls", "stream"] }
+clap = { version = "4.5.48", features = ["derive", "env"] }
+futures = "0.3.31"
+tokio-tungstenite = "0.24.0"
+uuid = { version = "1.18.1", features = ["v4", "serde"] }
+humantime = "2"
+rusqlite = { version = "0.32.1", features = ["bundled"] }
+pulldown-cmark = { version = "0.13.4", default-features = false }
+rustix = { version = "1.1.5", features = ["fs"] }
+syn = { version = "2.0.106", features = ["full"] }
+quote = "1.0.41"
+proc-macro2 = "1.0.101"
+
+[package]
+name = "golem"
+description = "A journaled agent runtime with pluggable models and tools"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+default = []
+wasm = ["dep:golem-script-wasm"]
+diagnostic-stream = ["golem-core/diagnostic-stream"]
+stores = [
+    "dep:golem-journal-postgres", "dep:golem-journal-dynamodb",
+    "dep:golem-source-sqlite", "dep:golem-source-postgres",
+]
+memory = ["dep:golem-knowledge-sqlite", "dep:golem-knowledge-postgres"]
+
+[dependencies]
+golem-core.workspace = true
+golem-agent.workspace = true
+golem-mcp.workspace = true
+golem-server.workspace = true
+golem-session.workspace = true
+golem-transport-ws.workspace = true
+golem-journal-sqlite.workspace = true
+golem-journal-postgres = { workspace = true, optional = true }
+golem-journal-dynamodb = { workspace = true, optional = true }
+golem-source-sqlite = { workspace = true, optional = true }
+golem-source-postgres = { workspace = true, optional = true }
+golem-knowledge-sqlite = { workspace = true, optional = true }
+golem-knowledge-postgres = { workspace = true, optional = true }
+serde.workspace = true
+uuid.workspace = true
+http = "1"
+reqwest = { workspace = true, features = ["blocking"] }
+futures.workspace = true
+tokio-tungstenite.workspace = true
+url.workspace = true
+sha2.workspace = true
+subtle = "2"
+base64.workspace = true
+golem-script-wasm = { path = "crates/golem-script-wasm", optional = true }
+anyhow.workspace = true
+clap.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+axum.workspace = true
+tempfile = "3"
